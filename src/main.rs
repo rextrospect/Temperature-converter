@@ -1,5 +1,5 @@
 use std::io;
-use rand;
+use rand{Self, RngExt};
 
 fn main() {
     let mut avg: Vec<f64> = Vec::new();

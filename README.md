@@ -1,4 +1,4 @@
-# Temperature-converter (...Alternative branch for reformat...)
+# Temperature-converter
 ## What is it, how does it work?
 This is a CLI converter app, like you would see beginners make. That is the case here.
 

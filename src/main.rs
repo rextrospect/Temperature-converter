@@ -1,62 +1,63 @@
-use std::io;
-use rand{self, RngExt};
+use std::{f64, io};
+
+enum TempUnit {
+    Celsius(f64),
+    Fahrenheit(f64),
+}
+impl TempUnit {
+    fn universal_convert(&self) -> TempUnit {
+        match self {
+            TempUnit::Celsius(c) => TempUnit::Fahrenheit(c * 9.0 / 5.0 + 32.0),
+            TempUnit::Fahrenheit(f) => TempUnit::Celsius(((f - 32.0) * 5.0 / 9.0)),
+        }
+    }
+}
+
+const VERSION: &str = "2.0.0";
 
 fn main() {
-    let mut avg: Vec<f64> = Vec::new();
+    println!("Welcome to the temp converter! ^-^ \n───────────────╮");
+    println!("Version = {} │", VERSION);
+    println!("───────────────╯\n Currently supported: \n 1. Celsius \n 2. Fahrenheit");
     loop {
-    // Chooses option
-    let option: i32 = loop {
-        println!("Converter for Celsius to Fahrenheit, use ^C to quit program");
-        println!("1. Celsius to Fahrenheit");
-        println!("2. Fahrenheit to Celsius");
-        println!("3. A random number");
-        let mut input = String::new();
-        io::stdin().read_line(&mut input).expect("Failed to read line");
+    let chosen_unit: i64 = loop {
+    
+        let mut unit_input = String::new();
+        io::stdin()
+            .read_line(&mut unit_input)
+            .expect("Error occured while taking input");
 
-        match input.trim().parse::<i32>() {
-            Ok(n) if n == 1 || n == 2  || n ==3 => break n,
-            _ => continue,
-        }
-    };
-
-    // Reads the value to convert
-    let value: f64 = loop {
-        println!("Enter a value to convert. (or enter any number if you chose 3.)");
-
-        let mut input = String::new();
-        io::stdin().read_line(&mut input).expect("Failed to read line");
-
-        match input.trim().parse::<f64>() {
-            Ok(n) => break n,
+        let input: i64 = match unit_input.trim().parse::<i64>() {
+            Ok(input_valid) => input_valid,
             Err(_) => continue,
-        }
+        };
+        match input {
+            1 | 2 => break input,
+            _ => continue,
+        };
     };
-
-    // Converting using the right function
-    let converted = if option == 1 {
-        convert_celfah(value)
-    } else if option == 2 {
-        convert_fahcel(value)
-    } else if rand::random_bool(0.5){
-        convert_celfah(rand::rng().random_range(0.1..=324.7 * 0.3232411223123 / 3.141592653589793 * 0.3))
-    } else {
-        convert_celfah(value)
+    let value: f64 = loop {
+        println!("Input a value to be converted");
+        let mut value = String::new();
+        io::stdin()
+            .read_line(&mut value)
+            .expect("Error occured while taking value");
+        let value: f64 = match value.trim().parse::<f64>() {
+            Ok(int_value) => break int_value,
+            Err(_) => continue,
+        };
+     };
+    let temp = match chosen_unit {
+        1 => TempUnit::Celsius((value)),
+        2 => TempUnit::Fahrenheit((value)),
+        _ => unreachable!()
     };
-    avg.push(converted);
-  let average = avg.iter().sum::<f64>() / avg.len() as f64;
-    println!("_____________________________");
-    println!("*Result: {}*", converted);
-    println!("Average so far: {}", average);
-    println!("_____________________________");
+    let converted = temp.universal_convert();
+    match converted {
+        TempUnit::Celsius(c) => println!("Converted value: {}°C", c),
+        TempUnit::Fahrenheit(f) => println!("Converted value: {}°F", f)
+    }
+    }
+    
 }
 
-// Function for converting Fahrenheit to Celsius
-fn convert_fahcel(f: f64) -> f64 {
-    (f - 32.0) * 5.0 / 9.0
-}
-
-// Function for converting Celsius to Fahrenheit
-fn convert_celfah(c: f64) -> f64 {
-    c * 1.8 + 32.0
-}
-}
